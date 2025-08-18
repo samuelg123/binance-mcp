@@ -17,7 +17,15 @@ import { Staking } from "@binance/staking";
 
 const API_KEY = process.env.BINANCE_API_KEY;
 const API_SECRET = process.env.BINANCE_API_SECRET;
-const BASE_URL = "https://api.binance.com";
+
+// Support for testnet via environment variable
+const USE_TESTNET = process.env.BINANCE_USE_TESTNET === 'true';
+const BASE_URL = USE_TESTNET 
+    ? "https://testnet.binance.vision" 
+    : "https://api.binance.com";
+
+console.log(`Binance MCP running in ${USE_TESTNET ? 'TESTNET' : 'PRODUCTION'} mode`);
+console.log(`API URL: ${BASE_URL}`);
 
 const configurationRestAPI = {
     apiKey: API_KEY ?? "",
