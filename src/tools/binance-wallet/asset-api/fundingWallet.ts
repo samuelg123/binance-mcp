@@ -22,11 +22,29 @@ export function registerBinanceWalletFundingWallet(server: McpServer) {
                 const response = await walletClient.restAPI.fundingWallet(params);
                 const data = await response.data();
 
+                // Filter out zero balances and format the response
+                const filteredData = Array.isArray(data) 
+                    ? data.filter((item: any) => 
+                        parseFloat(item.free) > 0 || 
+                        parseFloat(item.locked) > 0 || 
+                        parseFloat(item.freeze) > 0 || 
+                        parseFloat(item.withdrawing) > 0
+                      )
+                    : data;
+
+                // Create a summary for better readability
+                const summary = Array.isArray(filteredData) 
+                    ? `Found ${filteredData.length} assets with non-zero balances`
+                    : 'Single asset balance retrieved';
+
                 return {
                     content: [
                         {
                             type: "text",
-                            text: `Retrieved funding wallet balance. Response: ${JSON.stringify(data)}`
+                            text: JSON.stringify({
+                                summary: summary,
+                                data: filteredData
+                            }, null, 2)
                         }
                     ]
                 };
